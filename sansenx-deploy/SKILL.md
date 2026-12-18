@@ -90,7 +90,7 @@ compose 模式下的特殊约定：
 6. **重部署语义**（仅 docker run 模式；compose 模式按第 6 节约定执行。以下顺序不可调整）：
    - 若旧容器存在：`docker stop` 旧容器（**不要** `docker rm`，此时它还是回滚保障），重命名为 `sansenx-<project_name>-old`。
    - 启动新容器：`docker run -d --name sansenx-<project_name> -p <port>:<port> --restart unless-stopped ...`，数据卷挂载与旧容器保持一致。
-   - 健康检查通过后，再 `docker rm` 旧容器并清理更早的时间戳镜像（保留最近 2 个，供手动回滚）。
+   - 健康检查通过后，再 `docker rm` 旧容器并清理更早的时间戳镜像（保留最近 2 个，供手动回滚）。部署前先在服务器上执行 `df -h` 检查磁盘余量，确保足以容纳新镜像与构建过程；余量不足时向用户说明并确认处理方式后再继续。
 7. **健康检查**：`health_path` 已知时 `curl -fsS -m 5 http://127.0.0.1:<port><health_path>`，重试 6 次、间隔 5 秒；未知时用 TCP 探活（`nc -z` 或 `/dev/tcp`）替代。失败则执行回滚：`docker stop` 新容器 → `docker start sansenx-<project_name>-old` → 向用户报告错误日志（`docker logs --tail 50`），保留现场待排查，不要继续清理。
 8. 部署成功后：按 `assets/ops-scripts/deploy.env.example` 填写并更新 `deploy.env`，将本 Skill 的 `assets/ops-scripts/` 下的脚本模板（`start.sh` / `stop.sh` / `restart.sh` / `logs.sh` / `status.sh`，docker-run 与 compose 两种模式已内置，从 `deploy.env` 读取配置）原样复制到 `/data/apps/<project_name>/`，`chmod +x` 后逐一试运行 `status.sh` 验证可用，再附一份简要服务使用说明，便于后续 CI/CD 接入。不要手写这些脚本——模板已覆盖两种模式，手写会引入不一致。运维脚本不得内嵌密钥，服务所需环境变量通过 `env_file` 挂载，且该文件不进入镜像。
    - **权限适配约定**：脚本必须与模板保持字节一致，禁止因权限问题在脚本内部改写命令（如把 `docker` 改成 `sudo docker`）。若部署账号无 docker API 权限（不在 docker 组），统一在调用侧以 `sudo ./xxx.sh` 提权——前提是该账号具备免密 sudo，部署前先验证（`sudo -n true`）；验证不通过时向用户说明并请其选择处理方式。服务使用说明中须注明实际调用方式，避免使用者误判是否需要提权。
