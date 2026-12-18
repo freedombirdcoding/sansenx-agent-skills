@@ -1,0 +1,38 @@
+# <type>(<optional scope>): <subject>
+#  ─────  ───────────────────────  ────────
+#  必填        可选,() 包裹         必填
+#
+# subject: 中文/英文皆可，祈使句，首字母不大写，末尾无句号，不超过 50 字符
+# body   : 解释"为什么"而非"做了什么"，每行不超过 72 字符，与 subject 间空一行
+# footer : 关联 issue 用 Closes #123 / Refs #456；不兼容变更用 BREAKING CHANGE: 描述
+#
+# ────────────────────────────────────────────────────────────────────
+# type 必选其一：
+#   feat     新功能（用户可见的增量）
+#   fix      修复 bug
+#   docs     仅文档变更
+#   refactor 既不修 bug 也不加功能的代码重构
+#   perf     性能优化
+#   test     仅测试变更
+#   chore    构建/依赖/CI/工具等杂项
+#   build    构建系统或外部依赖变更
+#   ci       CI 配置文件与脚本变更
+#   style    代码格式（空格/分号等不影响语义）
+#   revert   回滚历史 commit
+#
+# 标记不兼容变更：type 后加 ! 或在 footer 写 BREAKING CHANGE:
+#   feat!: 重构订单状态机，旧字段 order_state 移除
+#
+# ────────────────────────────────────────────────────────────────────
+# ✅ 推荐
+#   feat: 新增服务心跳接口 /healthz
+#   fix: 修复支付回调签名校验在 refund 事件下漏检的问题
+#   refactor(redis): 抽离分布式锁到 entities.RedisLock
+#   docs: 补充 JenkinsfileProd 触发方式说明
+#
+# ❌ 反例
+#   add new feature              → type 不在白名单
+#   feat:Add heartbeat.          → 末尾带句号、subject 用了过去式
+#   feat add heartbeat           → 缺冒号
+#   fix bug.                     → 太泛、无法说明影响面
+#   update                       → type 太弱，请选 docs/refactor/feat/chore 中具体一个

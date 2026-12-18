@@ -33,6 +33,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 部署目标固定为服务器上的 `/data/apps/<project_name>`，镜像名固定为 `sansenx/<project_name>`。
 
+
+## 提交规范(Conventional Commits)
+
+**强制使用 Conventional Commits**——所有 commit 必须为 `<type>(<scope>): <subject>` 格式,不符合的不提交。
+
+- **type 白名单(11 种,之外不合法)**:`feat` 新功能 / `fix` 修 bug / `docs` 仅文档 / `refactor` 重构不改行为 / `perf` 可量化性能 / `test` 仅测试 / `chore` 工程杂务 / `build` 构建系统或依赖 / `ci` CI 配置 / `style` 纯格式 / `revert` 回滚。
+- **subject**:中文,祈使句,末尾无句号,≤50 字符;scope 可选用名词包裹,如 `fix(archive)`。
+- **body 何时写**:subject 自解释就不写 body;只在讲不清"为什么"时写(bug 根因、refactor 动机、不兼容变更的迁移路径),且解释"为什么"而非"做了什么",与 subject 空一行。
+- **footer**:关联 issue 用 `Closes #123`;不兼容变更在 `type!:` 后必须写 `BREAKING CHANGE:` 说明影响与迁移方式。
+- **拆分原则**:文档与代码变更拆成独立 commit;`feat/fix/perf` 才进 CHANGELOG。
+- 禁止 `add new feature`、`update` 这类无 type 或弱 type 的 message;`--no-verify` 仅限紧急 hotfix。
+- **示例**:`feat(cron): 新增anchored代币定时任务`、`fix(archive): 修复案卷详情会话状态依赖`、`docs: 更正环境安全等级`。
+- **详细参考**:11 种 type 逐项正反例与决策树见 `docs/commit-types.md`;hook 强制校验方案(脚手架,未启用)见 `docs/commit-msg-hook.md`;模板见 `.gitmessage.txt`。
+
 ## 其他
 
 - `.gitignore` 是通用 Python 模板，与仓库实际内容（纯 Markdown + Shell）无强关联；保持 `.env`、密钥类文件被忽略即可。
