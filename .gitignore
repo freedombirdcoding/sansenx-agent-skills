@@ -221,3 +221,25 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# 私钥与敏感配置
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+.env
+.env.*
+secrets/
+
+# 系统与编辑器垃圾文件
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# 日志与临时文件
+*.log
+tmp/
