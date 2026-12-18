@@ -9,7 +9,7 @@
     {
       "name": "sansenx-skills",
       "source": "./",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "sansenx-deploy：将本地已编译服务正式部署到公网服务器（SSH 上传、40000-41000 端口分配、服务器端 Docker/Compose 构建启动、运维脚本生成）。"
     }
   ]
