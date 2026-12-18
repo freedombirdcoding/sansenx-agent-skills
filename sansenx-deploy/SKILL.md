@@ -8,6 +8,11 @@ disable-model-invocation: true
 
 本 Skill 操作的是生产服务器，误操作的代价是真实的服务中断。因此所有步骤的设计原则是：**先确认、再执行；可推断的不问、不可推断的不猜；破坏性操作前必有检查点**。
 
+## 捆绑资源
+
+- `scripts/find_free_port.sh`：在服务器上执行，筛选 40000-41000 内的空闲 TCP 端口（第 3 节）。
+- `assets/ops-scripts/`：运维脚本模板（`start/stop/restart/logs/status.sh`）与 `deploy.env.example` 状态文件模板。两种启动模式已内置，部署时原样复制并 chmod +x，不要手写（第 7 节第 8 步）。
+
 ## 1. 参数确认（最先执行）
 
 部署前必须明确以下参数，来源顺序为：用户本轮消息 → 项目内可验证的事实（目录名、Dockerfile、编译产物）→ 向用户询问。禁止在参数缺失时靠猜测继续执行。
@@ -36,8 +41,8 @@ disable-model-invocation: true
 端口一旦分配，重部署必须复用同一端口——外部依赖（防火墙规则、安全组、监控、客户端配置）都锚定在这个端口上，端口漂移会让它们全部失效。因此：
 
 - 每次部署读取服务器上的 `/data/apps/<project_name>/deploy.env`；其中 `PORT=` 即历史端口，存在就直接复用，不重新扫描。
-- 仅当 `deploy.env` 不存在（首次部署）或用户明确要求换端口时，才在 `40000-41000` 内筛选空闲端口（用 `ss -tlnp` 或 `lsof -i` 校验），并写入 `deploy.env`。
-- `deploy.env` 同时记录 `IMAGE_TAG=`（当前镜像 tag）、`DEPLOYED_AT=`（部署时间），作为部署历史的最低限度记录。
+- 仅当 `deploy.env` 不存在（首次部署）或用户明确要求换端口时，才用本 Skill 自带的 `scripts/find_free_port.sh`（在服务器上执行）在 `40000-41000` 内筛选空闲端口，并写入 `deploy.env`。
+- `deploy.env` 的字段以本 Skill 的 `assets/ops-scripts/deploy.env.example` 为准，至少记录：`MODE`（docker-run 或 compose）、`PROJECT_NAME`、`CONTAINER_NAME`、`COMPOSE_FILE`（compose 模式）、`PORT`、`IMAGE_TAG`（当前镜像 tag）、`DEPLOYED_AT`（部署时间）。运维脚本依赖这些字段，缺字段会导致脚本失效。
 - 新端口分配后，提醒用户检查云服务商**安全组/防火墙**是否已放行该端口——容器内端口通不等于公网可达，这是"部署成功但访问不通"的最常见原因。
 
 ## 4. 约束红线
@@ -87,4 +92,4 @@ compose 模式下的特殊约定：
    - 启动新容器：`docker run -d --name sansenx-<project_name> -p <port>:<port> --restart unless-stopped ...`，数据卷挂载与旧容器保持一致。
    - 健康检查通过后，再 `docker rm` 旧容器并清理更早的时间戳镜像（保留最近 2 个，供手动回滚）。
 7. **健康检查**：`health_path` 已知时 `curl -fsS -m 5 http://127.0.0.1:<port><health_path>`，重试 6 次、间隔 5 秒；未知时用 TCP 探活（`nc -z` 或 `/dev/tcp`）替代。失败则执行回滚：`docker stop` 新容器 → `docker start sansenx-<project_name>-old` → 向用户报告错误日志（`docker logs --tail 50`），保留现场待排查，不要继续清理。
-8. 部署成功后：更新 `deploy.env`，在 `/data/apps/<project_name>` 下生成运维脚本（`start.sh` / `stop.sh` / `restart.sh` / `logs.sh` / `status.sh`，容器名与端口从 `deploy.env` 读取；compose 模式用 `docker compose -p <project_name>` 系列命令实现，`stop` 代替 `down`）与简要服务使用说明，便于后续 CI/CD 接入。运维脚本不得内嵌密钥，服务所需环境变量通过 `env_file` 挂载，且该文件不进入镜像。
+8. 部署成功后：按 `assets/ops-scripts/deploy.env.example` 填写并更新 `deploy.env`，将本 Skill 的 `assets/ops-scripts/` 下的脚本模板（`start.sh` / `stop.sh` / `restart.sh` / `logs.sh` / `status.sh`，docker-run 与 compose 两种模式已内置，从 `deploy.env` 读取配置）原样复制到 `/data/apps/<project_name>/`，`chmod +x` 后逐一试运行 `status.sh` 验证可用，再附一份简要服务使用说明，便于后续 CI/CD 接入。不要手写这些脚本——模板已覆盖两种模式，手写会引入不一致。运维脚本不得内嵌密钥，服务所需环境变量通过 `env_file` 挂载，且该文件不进入镜像。
