@@ -21,3 +21,5 @@ Thumbs.db
 tmp/
 
 !.gitmessage.txt
+# 会话转存记录（不纳入版本控制）
+docs/handoff/
