@@ -1,25 +1,31 @@
 # sansenx-agent-skills
 
-Sansenx 自有 Agent Skills 分发仓库。每个子目录是一个独立的 Agent Skill，供 Claude Code、Codex、Cursor、Antigravity 等 AI 编码工具以用户级 Skill 方式安装使用。
+Sansenx 自有 Agent Skills 分发仓库。Skill 统一放在 `skills/` 下，供 Claude Code、Codex、Cursor、Gemini CLI 等 AI 编码工具安装使用。
 
 ## 已收录 Skills
 
 | Skill | 说明 |
 | --- | --- |
-| [sansenx-deploy](sansenx-deploy/SKILL.md) | 将本地已编译服务正式部署到公网服务器：SSH 上传、40000–41000 端口分配、Docker 构建启动 `sansenx/<project_name>`、生成运维脚本。仅在用户显式要求部署时触发。 |
+| [sansenx-deploy](skills/sansenx-deploy/SKILL.md) | 将本地已编译服务正式部署到公网服务器：SSH 上传、40000–41000 端口分配、服务器端 Docker/Compose 构建启动、生成运维脚本。仅在用户显式要求部署时触发。 |
 
 ## 安装
 
+**方式一：skills.sh 通用安装器**（适用于任何 agent，需 Node ≥ 22.20）
+
 ```bash
-./install.sh
+npx skills add freedombirdcoding/sansenx-agent-skills --skill sansenx-deploy
 ```
 
-脚本将仓库内的 Skill 以符号链接方式安装到以下用户级目录（更新仓库后无需重装，`git pull` 即可生效）：
+默认安装到当前项目，`-g` 安装到用户级，`-a <agent>` 指定目标 agent。更新：`npx skills@latest update`。
 
-- `~/.claude/skills`（Claude Code）
-- `~/.agents/skills`（Codex / 通用 Agent 规范）
-- `~/.cursor/skills`（Cursor）
-- `~/.antigravity/skills`（Antigravity）
+**方式二：Claude Code 插件**（自动更新）
+
+```bash
+claude plugin marketplace add freedombirdcoding/sansenx-agent-skills
+claude plugin install sansenx-skills@sansenx
+```
+
+> 两种方式二选一即可，都装会重复。
 
 首次使用 `sansenx-deploy` 前需准备环境变量（首次触发部署时 Agent 也会引导填写）：
 
@@ -35,9 +41,10 @@ export SANSENX_DEPLOY_PORT="50010"   # 可选，默认 50010
 - 仅 SSH 密钥认证，不使用密码，不以 root 登录。
 - 部署目录固定为 `/data/apps/<project_name>`，Docker 镜像固定为 `sansenx/<project_name>`。
 - 业务端口限定在 40000–41000；目标目录或端口被占用时先确认，不静默覆盖。
+- 部署写操作前先输出部署计划，经确认后执行；数据卷只增不删。
 
 ## 新增 Skill
 
-1. 新建以 Skill 命名的目录，编写 `SKILL.md`（frontmatter 含中文 `description` 与 `disable-model-invocation: true`）。
-2. 在 `install.sh` 中登记新的 Skill 目录。
-3. 提交并推送；使用者 `git pull` 后即生效。
+1. 在 `skills/<name>/` 下创建 `SKILL.md`（frontmatter 含中文 `description` 与 `disable-model-invocation: true`）。
+2. 在 `.claude-plugin/plugin.json` 的 `skills` 数组登记路径，按需递增版本号。
+3. 提交并推送，必要时打 git tag（如 `v1.0.0`）供使用者锁版本。

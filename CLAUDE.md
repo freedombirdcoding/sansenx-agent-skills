@@ -4,17 +4,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 仓库用途
 
-本仓库是 Sansenx 自有 Agent Skills 的分发仓库（非应用程序代码库）。每个子目录是一个独立的 Agent Skill，核心是其中的 `SKILL.md`（YAML frontmatter + Markdown 指令）。仓库没有构建、测试、Lint 流程；`install.sh` 是唯一可执行入口。
+本仓库是 Sansenx 自有 Agent Skills 的分发仓库（非应用程序代码库）。Skill 统一放在 `skills/<name>/` 下，每个子目录是一个独立的 Agent Skill，核心是其中的 `SKILL.md`（YAML frontmatter + Markdown 指令）。仓库没有构建、测试、Lint 流程。
 
-## 安装命令
+## 分发渠道
 
-```bash
-./install.sh   # 将仓库内所有 Skill 以符号链接方式安装到各 Agent 的用户级 skills 目录
-```
+同一个仓库通过三种机制分发，新增 Skill 后无需改动分发层（`plugin.json` 的 `skills` 数组除外）：
 
-安装目标是 `$HOME/.claude/skills`、`$HOME/.agents/skills`、`$HOME/.cursor/skills`、`$HOME/.antigravity/skills`，均为指向仓库目录的 symlink，因此更新只需 `git pull`，无需重跑安装脚本（除非新增 Skill 目录）。
+1. **skills.sh 通用安装器**（任何 agent）：`npx skills add freedombirdcoding/sansenx-agent-skills --skill <name>`。CLI 自动发现 `skills/` 下的 SKILL.md。
+2. **Claude Code 插件**：`.claude-plugin/marketplace.json` 把仓库本身声明为插件市场，`plugin.json` 登记插件与 skill 路径。用户 `claude plugin marketplace add freedombirdcoding/sansenx-agent-skills` 后 `claude plugin install sansenx-skills@sansenx`，自动更新。
+3. **git 直接引用**（如 Gemini CLI）：按 git URL + 路径复制。
 
-新增 Skill 时需要同步修改 `install.sh`：脚本目前硬编码了单个 `SKILL_NAME="sansenx-deploy"`，并未自动遍历仓库中的所有 Skill 目录。
+## 新增 Skill 检查单
+
+- 在 `skills/<name>/` 下创建 `SKILL.md`（目录名即 Skill 名）。
+- 在 `.claude-plugin/plugin.json` 的 `skills` 数组中登记路径，并按需在 `marketplace.json`/`plugin.json` 中递增 `version`。
+- 必要时打 git tag（如 `v1.1.0`），供使用者锁定版本。
 
 ## Skill 结构约定
 
