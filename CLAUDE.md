@@ -18,7 +18,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 在 `skills/<name>/` 下创建 `SKILL.md`（目录名即 Skill 名）。
 - 在 `.claude-plugin/plugin.json` 的 `skills` 数组中登记路径，并按需在 `marketplace.json`/`plugin.json` 中递增 `version`。
+- **同步清单双副本**（见下节）。
 - 必要时打 git tag（如 `v1.1.0`），供使用者锁定版本。
+
+## 清单双副本同步规则
+
+插件市场清单存在两份**必须保持字节一致**的副本：
+
+- `.claude-plugin/marketplace.json` —— Claude Code 与 Copilot 读取
+- `.agents/plugins/marketplace.json` —— Codex 官方路径（存在时 Codex 优先读它，不读 `.claude-plugin/` 回退）
+
+任何涉及 `marketplace.json` 的修改（发布新版本递增 `version`、`plugins` 数组增删插件、改描述或 owner 信息）都要**同时修改两份**；只改一份的后果是 Claude Code 和 Codex 看到的插件版本/内容不一致。
+
+同步操作：改完任意一份后直接复制覆盖另一份，然后校验：
+
+```bash
+cp .claude-plugin/marketplace.json .agents/plugins/marketplace.json
+git diff --no-index --stat .claude-plugin/marketplace.json .agents/plugins/marketplace.json   # 无输出即一致
+```
+
+`plugin.json` 只有 `.claude-plugin/` 一份，无需复制（Codex 也直接读该路径）。
+
+**为什么用复制而不是 symlink**：Windows 上 git 对 symlink 支持不可靠，且部分工具从 git 托管内容直接读取，副本是最兼容的形式。
 
 ## Skill 结构约定
 
