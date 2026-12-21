@@ -1,6 +1,6 @@
 # sansenx-agent-skills
 
-Sansenx 自有 Agent Skills 分发仓库。Skill 统一放在 `skills/` 下，供 Claude Code、Codex、Cursor、Gemini CLI 等 AI 编码工具安装使用。
+Sansenx 自有 Agent Skills 分发仓库。Skill 统一放在 `skills/` 下，遵循 [Agent Skills 开放标准](https://agentskills.io)（`SKILL.md` + frontmatter），供 Claude Code、Codex、Cursor、Gemini CLI、Google Antigravity 等 AI 编码工具安装使用。
 
 ## 已收录 Skills
 
@@ -17,6 +17,8 @@ npx skills add freedombirdcoding/sansenx-agent-skills --skill sansenx-deploy
 ```
 
 默认安装到当前项目，`-g` 安装到用户级，`-a <agent>` 指定目标 agent。更新：`npx skills@latest update`。
+
+> **Google Antigravity**：读取标准的 `.agents/skills/`（项目级）与 `~/.agents/skills/`（用户级）目录，`npx skills` 的默认安装位置即被识别，无需额外配置；安装后在输入框输入 `/sansenx-deploy` 显式调用。
 
 **方式二：Claude Code 插件**（自动更新）
 
